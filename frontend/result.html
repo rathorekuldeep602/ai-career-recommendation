@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Result - AI Recommendation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <div class="form-container">
+
+        <div class="form-card">
+
+            <h2>🎯 Your Career Recommendations</h2>
+            <p>Based on your answers, AI suggests these careers</p>
+
+            <div id="resultBox" class="result-box">
+                Loading...
+            </div>
+
+            <div class="form-actions">
+                <button class="btn-secondary"
+                    onclick="window.location.href='form.html'">
+                    Try Again
+                </button>
+
+                <button class="btn-primary"
+                    onclick="window.location.href='index.html'">
+                    Home
+                </button>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+function loadResult() {
+
+    const result = JSON.parse(localStorage.getItem("recommendation"));
+
+    const box = document.getElementById("resultBox");
+
+    if (!result) {
+        box.innerHTML = "<p>No recommendation found</p>";
+        return;
+    }
+
+    // if backend sends array
+    if (Array.isArray(result)) {
+
+        box.innerHTML = result.map(r => `
+            <div class="career-card">
+                <h3>${r.title || r.name}</h3>
+                <p>${r.description || ""}</p>
+            </div>
+        `).join("");
+
+    }
+
+    // if backend sends object
+    else {
+
+        box.innerHTML = `
+            <pre>${JSON.stringify(result, null, 2)}</pre>
+        `;
+
+    }
+
+}
+
+loadResult();
+
+</script>
+
+</body>
+</html>

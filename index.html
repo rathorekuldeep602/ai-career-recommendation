@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Path Recommender</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .assessment-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .results-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            min-height: 500px;
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .question-group {
+            margin-bottom: 25px;
+        }
+
+        .question {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .career-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideIn 0.5s ease;
+        }
+
+        .career-card.top {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: 3px solid #fff;
+        }
+
+        .career-card.second {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .career-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .career-score {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .career-description {
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .skills-list {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            background: rgba(255,255,255,0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-results {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .match-score {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 AI Career Advisor</h1>
+            <p class="subtitle">Discover your perfect career path with intelligent AI analysis</p>
+        </header>
+
+        <div class="main-content">
+            <div class="assessment-panel">
+                <h2 class="section-title">📋 Assessment</h2>
+                
+                <div class="question-group">
+                    <div class="question">1. What type of work environment do you prefer?</div>
+                    <div class="options">
+                        <div class="option" data-key="environment" data-value="office">🏢 Office-based corporate environment</div>
+                        <div class="option" data-key="environment" data-value="remote">💻 Remote work from anywhere</div>
+                        <div class="option" data-key="environment" data-value="creative">🎨 Creative studio/freelance</div>
+                        <div class="option" data-key="environment" data-value="outdoor">🌍 Outdoor/field work</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">2. What are your strongest skills?</div>
+                    <div class="options">
+                        <div class="option" data-key="skills" data-value="technical">💻 Technical/Programming</div>
+                        <div class="option" data-key="skills" data-value="creative">✨ Creative/Design</div>
+                        <div class="option" data-key="skills" data-value="communication">🗣️ Communication/Sales</div>
+                        <div class="option" data-key="skills" data-value="analytical">📊 Analytical/Data</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">3. What interests you most?</div>
+                    <div class="options">
+                        <div class="option" data-key="interests" data-value="technology">🚀 Technology & Innovation</div>
+                        <div class="option" data-key="interests" data-value="business">💼 Business & Management</div>
+                        <div class="option" data-key="interests" data-value="health">🏥 Healthcare & Wellness</div>
+                        <div class="option" data-key="interests" data-value="education">📚 Education & Training</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">4. What's your education level?</div>
+                    <div class="options">
+                        <div class="option" data-key="education" data-value="highschool">High School</div>
+                        <div class="option" data-key="education" data-value="bachelor">Bachelor's Degree</div>
+                        <div class="option" data-key="education" data-value="master">Master's Degree</div>
+                        <div class="option" data-key="education" data-value="phd">PhD/Advanced</div>
+                    </div>
+                </div>
+
+                <div class="question-group">
+                    <div class="question">5. How much do you want to earn annually?</div>
+                    <div class="options">
+                        <div class="option" data-key="salary" data-value="low">$30K - $60K</div>
+                        <div class="option" data-key="salary" data-value="medium">$60K - $100K</div>
+                        <div class="option" data-key="salary" data-value="high">$100K - $150K</div>
+                        <div class="option" data-key="salary" data-value="veryhigh">$150K+</div>
+                    </div>
+                </div>
+
+                <button class="btn" id="analyzeBtn" onclick="analyzeCareer()">🔮 Analyze My Career Path</button>
+            </div>
+
+            <div class="results-panel">
+                <h2 class="section-title">🎯 Your Career Recommendations</h2>
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>AI is analyzing your perfect career match...</p>
+                </div>
+                <div id="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Career database with AI-like matching logic
+             const careers = [
+            {
+                id: 1,
+                title: "Software Engineer",
+                description: "Be at the forefront of technology, designing, developing, and maintaining software applications. This role involves turning concepts into functional products.",
+                skills: ["Programming (Python, Java, JavaScript)", "Problem Solving", "Data Structures", "Algorithms", "Version Control (Git)", "Teamwork"],
+                salary: "veryhigh",
+                education: "bachelor",
+                matches: ["technical", "technology", "remote", "office"],
+                scoreWeight: { technical: 1.5, technology: 1.4, analytical: 1.2 },
+                roadmap: [
+                    "1. Master one or more programming languages (e.g., Python, JavaScript, Java).",
+                    "2. Understand core computer science concepts (data structures, algorithms, operating systems).",
+                    "3. Build personal projects to apply knowledge and demonstrate skills.",
+                    "4. Gain experience with version control systems like Git.",
+                    "5. Learn about software development methodologies (Agile, Scrum).",
+                    "6. Consider internships or junior developer roles for practical experience."
+                ],
+                skillImprovement: [
+                    "• **Coding Practice:** Regularly solve coding challenges on platforms like LeetCode or HackerRank.",
+                    "• **Open Source Contributions:** Contribute to open-source projects to gain real-world experience and learn best practices.",
+                    "• **Online Courses & Certifications:** Enroll in specialized online courses (Coursera, Udemy) for advanced topics or specific technologies.",
+                    "• **Mentorship:** Seek guidance from experienced software engineers.",
+                    "• **Read Tech Blogs:** Stay updated with the latest trends and technologies in software development."
+                ]
+            },
+            {
+                id: 2,
+                title: "UX/UI Designer",
+                description: "Craft intuitive, aesthetically pleasing, and effective user experiences. This role bridges creativity with technology to make digital products enjoyable and easy to use.",
+                skills: ["User Research", "Wireframing", "Prototyping", "Figma/Sketch/Adobe XD", "Information Architecture", "Visual Design"],
+                salary: "high",
+                education: "bachelor",
+                matches: ["creative", "technology", "remote", "creative"],
+                scoreWeight: { creative: 1.5, technology: 1.2 },
+                roadmap: [
+                    "1. Learn design principles and user-centered design methodologies.",
+                    "2. Master design tools like Figma, Sketch, or Adobe XD.",
+                    "3. Build a strong portfolio showcasing diverse design projects.",
+                    "4. Understand user research techniques and how to gather and analyze feedback.",
+                    "5. Familiarize yourself with front-end development basics (HTML/CSS) for better communication with developers.",
+                    "6. Intern or start with junior UX/UI roles to gain practical experience."
+                ],
+                skillImprovement: [
+                    "• **Portfolio Development:** Continuously update and refine your design portfolio with new projects.",
+                    "• **Design Challenges:** Participate in daily UI challenges or redesign existing app interfaces.",
+                    "• **User Testing:** Conduct informal user tests to observe how people interact with your designs.",
+                    "• **Attend Workshops:** Participate in UX/UI workshops or bootcamps to learn new techniques.",
+                    "• **Follow Design Leaders:** Keep up with industry blogs and thought leaders to stay current with design trends."
+                ]
+            },
+            {
+                id: 3,
+                title: "Data Scientist",
+                description: "Transform raw data into actionable insights, building predictive models and statistical analyses to inform strategic business decisions. A blend of mathematics, statistics, and computer science.",
+                skills: ["Python/R", "SQL", "Statistics", "Machine Learning", "Data Visualization", "Big Data Technologies"],
+                salary: "veryhigh",
+                education: "master",
+                matches: ["analytical", "technology", "office", "remote"],
+                scoreWeight: { analytical: 1.5, technology: 1.3 },
+                roadmap: [
+                    "1. Develop strong programming skills in Python or R.",
+                    "2. Master statistical concepts and methodologies.",
+                    "3. Learn SQL for database management and querying.",
+                    "4. Study machine learning algorithms and their applications.",
+                    "5. Practice data cleaning, analysis, and visualization techniques.",
+                    "6. Work on real-world data projects, ideally participating in Kaggle competitions or creating personal projects."
+                ],
+                skillImprovement: [
+                    "• **Kaggle Competitions:** Actively participate in data science competitions to hone your skills and build a portfolio.",
+                    "• **Online Courses & MOOCs:** Complete specialized courses in machine learning, deep learning, or specific data handling tools.",
+                    "• **Domain Expertise:** Gain knowledge in a specific industry (e.g., finance, healthcare) to apply data science effectively.",
+                    "• **Read Research Papers:** Stay updated with the latest advancements in AI and data science research.",
+                    "• **Networking:** Connect with other data professionals to share knowledge and opportunities."
+                ]
+            },
+            {
+                id: 4,
+                title: "Digital Marketing Manager",
+                description: "Lead comprehensive online marketing strategies to enhance brand visibility, engage customers, and drive revenue through various digital channels.",
+                skills: ["SEO/SEM", "Content Marketing", "Social Media Marketing", "Email Marketing", "Analytics", "Project Management"],
+                salary: "high",
+                education: "bachelor",
+                matches: ["communication", "business", "remote", "office"],
+                scoreWeight: { communication: 1.4, business: 1.3 },
+                roadmap: [
+                    "1. Understand the fundamentals of marketing and digital marketing channels.",
+                    "2. Get certified in Google Ads and Google Analytics.",
+                    "3. Gain experience with SEO tools and content management systems.",
+                    "4. Develop strong copywriting and content creation skills.",
+                    "5. Learn about social media strategies and platform-specific advertising.",
+                    "6. Manage small marketing projects or intern at a marketing agency."
+                ],
+                skillImprovement: [
+                    "• **Certifications:** Pursue advanced certifications in specific digital marketing areas (e.g., Hubspot, Meta Blueprint).",
+                    "• **Run Personal Campaigns:** Experiment with small-scale ad campaigns or content projects to test strategies.",
+                    "• **Stay Updated:** Follow industry blogs, podcasts, and webinars for the latest trends and algorithm changes.",
+                    "• **A/B Testing:** Continuously practice A/B testing different marketing elements to optimize performance.",
+                    "• **Networking:** Engage with other digital marketers to share insights and best practices."
+                ]
+            },
+            {
+                id: 5,
+                title: "Product Manager",
+                description: "Define the 'what' and 'why' of a product. You'll lead cross-functional teams to bring new products to market or improve existing ones, ensuring they meet user needs and business goals.",
+                skills: ["Market Research", "Strategy", "Communication", "Leadership", "Roadmapping", "Prioritization"],
+                salary: "veryhigh",
+                education: "bachelor",
+                matches: ["business", "communication", "office"],
+                scoreWeight: { business: 1.4, communication: 1.2 },
+                roadmap: [
+                    "1. Develop a strong understanding of business, technology, and user experience.",
+                    "2. Gain experience in a related field (e.g., software engineering, UX design, marketing).",
+                    "3. Learn about product development life cycles and agile methodologies.",
+                    "4. Practice user empathy and problem-solving skills.",
+                    "5. Build communication and leadership abilities.",
+                    "6. Seek out Associate Product Manager roles or transition from a related field."
+                ],
+                skillImprovement: [
+                    "• **Cross-functional Collaboration:** Actively seek opportunities to work with different teams (engineering, design, marketing, sales).",
+                    "• **Market Analysis:** Regularly analyze markets, competitors, and user trends.",
+                    "• **User Interviews:** Practice conducting user interviews to understand needs and pain points.",
+                    "• **Learn Technical Basics:** Understand the basics of the technology stack of products you are managing.",
+                    "• **Read Product Books:** Study classic and modern product management literature."
+                ]
+            },
+            {
+                id: 6,
+                title: "Cybersecurity Analyst",
+                description: "Safeguard an organization's computer systems and networks from threats. This involves monitoring, detecting, analyzing, and responding to cyberattacks.",
+                skills: ["Network Security", "Threat Detection", "Vulnerability Assessment", "Incident Response", "Linux", "Scripting"],
+                salary: "high",
+                education: "bachelor",
+                matches: ["technical", "analytical", "office"],
+                scoreWeight: { technical: 1.3, analytical: 1.4 },
+                roadmap: [
+                    "1. Build a strong foundation in IT, networking, and operating systems (Linux, Windows).",
+                    "2. Understand common cybersecurity concepts and attack vectors.",
+                    "3. Learn security tools and technologies (firewalls, SIEM, intrusion detection systems).",
+                    "4. Gain certifications like CompTIA Security+, CySA+, or CEH.",
+                    "5. Practice identifying and responding to security incidents.",
+                    "6. Look for entry-level security analyst or IT support roles with a security focus."
+                ],
+                skillImprovement: [
+                    "• **CTF Challenges:** Participate in Capture The Flag (CTF) exercises to practice offensive and defensive security skills.",
+                    "• **Homelabs:** Set up a home lab to experiment with different security tools and simulated attacks.",
+                    "• **Certifications:** Continuously pursue advanced cybersecurity certifications (e.g., OSCP, CISSP).",
+                    "• **Stay Updated:** Follow cybersecurity news, alerts, and threat intelligence reports.",
+                    "• **Learn Scripting:** Develop skills in scripting languages like Python or PowerShell for automation and analysis."
+                ]
+            }
+        ];
+
+
+        let userProfile = {};
+
+        // Handle option selection
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const key = this.dataset.key;
+                const value = this.dataset.value;
+                
+                // Remove previous selection for same key
+                document.querySelectorAll(`[data-key="${key}"]`).forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Select current option
+                this.classList.add('selected');
+                userProfile[key] = value;
+            });
+        });
+
+        function analyzeCareer() {
+            const allSelected = Object.keys(userProfile).length === 5;
+            if (!allSelected) {
+                alert('Please answer all 5 questions before analyzing!');
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('analyzeBtn').disabled = true;
+
+            // Simulate AI processing delay
+            setTimeout(() => {
+                const recommendations = calculateRecommendations();
+                displayResults(recommendations);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+            }, 2000);
+        }
+
+        function calculateRecommendations() {
+            let recommendations = [];
+
+            careers.forEach(career => {
+                let score = 0;
+                
+                // Base matching score
+                career.matches.forEach(match => {
+                    if (userProfile[Object.keys(userProfile).find(key => userProfile[key] === match)]) {
+                        score += 10;
+                    }
+                });
+
+                // Exact matches for salary and education
+                if (career.salary === userProfile.salary) score += 15;
+                if (career.education === userProfile.education || 
+                    (userProfile.education === 'phd' && career.education === 'master')) score += 10;
+
+                // Weighted skill matching
+                Object.keys(career.scoreWeight || {}).forEach(skill => {
+                    if (userProfile.skills === skill) {
+                        score += career.scoreWeight[skill] * 15;
+                    }
+                });
+
+                // Environment bonus
+                if (userProfile.environment === 'remote' && career.matches.includes('remote')) score += 8;
+
+                recommendations.push({
+                    ...career,
+                    matchScore: Math.min(score, 100),
+                    rank: 0
+                });
+            });
+
+            // Sort by score and assign ranks
+            recommendations.sort((a, b) => b.matchScore - a.matchScore);
+            recommendations.forEach((rec, index) => {
+                rec.rank = index + 1;
+            });
+
+            return recommendations.slice(0, 3); // Top 3 recommendations
+        }
+
+               function displayResults(recommendations) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (recommendations.length === 0) {
+                resultsDiv.innerHTML = '<div class="no-results">No recommendations found. Please try different answers.</div>';
+                return;
+            }
+
+            let html = '';
+            recommendations.forEach(rec => {
+                const rankClass = rec.rank === 1 ? 'top' : rec.rank === 2 ? 'second' : '';
+                html += `
+                    <div class="career-card ${rankClass}" style="position: relative;">
+                        <div class="match-score">${rec.matchScore}% Match</div>
+                        <div class="career-title">#${rec.rank} ${rec.title}</div>
+                        <div class="career-score">Estimated Annual Salary: ${rec.salary === 'veryhigh' ? '$150K+' : rec.salary === 'high' ? '$100K - $150K' : rec.salary === 'medium' ? '$60K - $100K' : '$30K - $60K'} (based on education: ${rec.education === 'highschool' ? 'High School' : rec.education === 'bachelor' ? "Bachelor's" : rec.education === 'master' ? "Master's" : 'PhD/Advanced'})</div>
+                        <p class="career-description">${rec.description}</p>
+                        
+                        <h4 style="color: #fff; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.4); padding-bottom: 5px;">Key Skills</h4>
+                        <ul class="skills-list">
+                            ${rec.skills.map(skill => `<li class="skill-tag">${skill}</li>`).join('')}
+                        </ul>
+
+                        <h4 style="color: #fff; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.4); padding-bottom: 5px;">Your Roadmap to this Field</h4>
+                        <ul class="skills-list" style="flex-direction: column; align-items: flex-start;">
+                            ${rec.roadmap.map(step => `<li class="skill-tag" style="background: rgba(255,255,255,0.2); margin-bottom: 5px;">${step}</li>`).join('')}
+                        </ul>
+
+                        <h4 style="color: #fff; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.4); padding-bottom: 5px;">How to Improve & Grow</h4>
+                        <ul class="skills-list" style="flex-direction: column; align-items: flex-start;">
+                            ${rec.skillImprovement.map(tip => `<li class="skill-tag" style="background: rgba(255,255,255,0.2); margin-bottom: 5px;">${tip}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+    </script>
+</body>
+</html>

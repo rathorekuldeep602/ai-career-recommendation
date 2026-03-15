@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Frontend Developer",
+    "category": "Frontend",
+    "description": "Build beautiful, responsive user interfaces using modern web technologies",
+    "salaryRange": "$70K - $120K",
+    "requiredSkills": ["JavaScript", "React", "HTML", "CSS"],
+    "niceToHaveSkills": ["TypeScript", "Next.js", "Tailwind CSS"],
+    "experienceLevel": "Entry",
+    "growthPotential": 8
+  },
+  {
+    "name": "Backend Developer",
+    "category": "Backend",
+    "description": "Build scalable server-side applications and APIs",
+    "salaryRange": "$80K - $140K",
+    "requiredSkills": ["Node.js", "Python", "Java", "SQL"],
+    "niceToHaveSkills": ["Docker", "AWS", "GraphQL"],
+    "experienceLevel": "Entry",
+    "growthPotential": 9
+  },
+  {
+    "name": "Fullstack Developer",
+    "category": "Fullstack",
+    "description": "Develop complete web applications from frontend to backend",
+    "salaryRange": "$90K - $160K",
+    "requiredSkills": ["JavaScript", "React", "Node.js", "MongoDB"],
+    "niceToHaveSkills": ["TypeScript", "AWS", "Microservices"],
+    "experienceLevel": "Mid",
+    "growthPotential": 9
+  },
+  {
+    "name": "DevOps Engineer",
+    "category": "DevOps",
+    "description": "Automate infrastructure and deployment pipelines",
+    "salaryRange": "$100K - $170K",
+    "requiredSkills": ["Docker", "Kubernetes", "AWS", "CI/CD"],
+    "niceToHaveSkills": ["Terraform", "Prometheus", "Helm"],
+    "experienceLevel": "Mid",
+    "growthPotential": 10
+  },
+  {
+    "name": "Data Scientist",
+    "category": "Data Science",
+    "description": "Extract insights from data using statistical methods and ML",
+    "salaryRange": "$110K - $180K",
+    "requiredSkills": ["Python", "Machine Learning", "SQL", "Pandas"],
+    "niceToHaveSkills": ["TensorFlow", "Spark", "Airflow"],
+    "experienceLevel": "Mid",
+    "growthPotential": 10
+  },
+  {
+    "name": "Mobile App Developer",
+    "category": "Mobile",
+    "description": "Build native and cross-platform mobile applications",
+    "salaryRange": "$85K - $140K",
+    "requiredSkills": ["Flutter", "React Native", "Swift", "Kotlin"],
+    "niceToHaveSkills": ["Firebase", "GraphQL", "Fastlane"],
+    "experienceLevel": "Entry",
+    "growthPotential": 8
+  },
+  {
+    "name": "AI/ML Engineer",
+    "category": "AI/ML",
+    "description": "Build and deploy machine learning models at scale",
+    "salaryRange": "$120K - $200K",
+    "requiredSkills": ["Python", "TensorFlow", "PyTorch", "Docker"],
+    "niceToHaveSkills": ["Kubernetes", "MLOps", "LLM Fine-tuning"],
+    "experienceLevel": "Senior",
+    "growthPotential": 10
+  },
+  {
+    "name": "Cybersecurity Analyst",
+    "category": "Cybersecurity",
+    "description": "Protect systems and data from cyber threats",
+    "salaryRange": "$95K - $150K",
+    "requiredSkills": ["Networking", "Linux", "Python", "SIEM"],
+    "niceToHaveSkills": ["AWS Security", "Penetration Testing", "Zero Trust"],
+    "experienceLevel": "Mid",
+    "growthPotential": 9
+  }
+]

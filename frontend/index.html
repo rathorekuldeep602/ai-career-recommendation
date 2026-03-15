@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Recommendation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 AI Career Recommendation</h1>
+            <p>Discover your perfect career path with AI-powered analysis</p>
+        </header>
+
+        <div class="auth-container" id="landing">
+            <div class="welcome-card">
+                <h2>Welcome to Your Career Journey</h2>
+                <p>Answer a few questions and get personalized career recommendations</p>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="showSignup()">Get Started</button>
+                    <button class="btn-secondary" onclick="showLogin()">Login</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup Form -->
+        <div class="auth-container" id="signup" style="display: none;">
+            <div class="auth-card">
+                <h2>Create Account</h2>
+                <form id="signupForm">
+                    <input type="text" id="signupName" placeholder="Full Name" required>
+                    <input type="email" id="signupEmail" placeholder="Email" required>
+                    <input type="password" id="signupPassword" placeholder="Password" required>
+                    <button type="submit" class="btn-primary full-width">Sign Up</button>
+                </form>
+                <p class="switch-link">Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <div class="auth-container" id="login" style="display: none;">
+            <div class="auth-card">
+                <h2>Login</h2>
+                <form id="loginForm">
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit" class="btn-primary full-width">Login</button>
+                </form>
+                <p class="switch-link">Don't have an account? <a href="http://127.0.0.1:5500/frontend/form.html" onclick="showSignup()">Sign Up</a></p>
+            </div>
+        </div>
+<script>localStorage.setItem("token", result.token);
+</script>
+        <!-- Assessment Form -->
+        <div class="form-container" id="formPage" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="form-card">
+                <h2 id="formTitle">Career Assessment</h2>
+                <form id="assessmentForm">
+                    <div class="question-group" id="questions"></div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="goBackToLanding()" id="backBtn">Back</button>
+                        <button type="submit" class="btn-primary" id="submitBtn">Get Recommendations</button>
+                    </div>
+                    
+
+                    
+                </form>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-container" id="loading" style="display: none;">
+            <div class="loading-card">
+                <div class="spinner"></div>
+                <h3>Analyzing your skills...</h3>
+                <p>AI is generating your personalized career recommendations</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
